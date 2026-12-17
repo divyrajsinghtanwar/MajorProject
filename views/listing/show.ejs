@@ -1,0 +1,97 @@
+<% layout("/layouts/boilerplate") %>
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.36.0/mapbox-gl.css" rel="stylesheet">
+
+<div class="container listing-detail">
+    <h1><%= idlist.title %></h1>
+
+    <% if (idlist.image?.url) { %>
+        <div class="detail-image">
+            <img src="<%= idlist.image.url %>" alt="<%= idlist.title %>">
+        </div>
+    <% } %>
+
+    <div class="detail-layout">
+        <div class="detail-main">
+            <h2><%= idlist.location %>, <%= idlist.country %></h2>
+            <% if (idlist.owner?.username) { %>
+                <div class="host">
+                    <span class="avatar"><%= idlist.owner.username.charAt(0).toUpperCase() %></span>
+                    <strong>Hosted by <%= idlist.owner.username %></strong>
+                </div>
+            <% } %>
+            <p class="description"><%= idlist.description %></p>
+
+            <% if (currUser) { %>
+                <section class="review-section">
+                    <h2>Leave a review</h2>
+                    <form action="/list/<%= idlist._id %>/review" method="post" novalidate class="needs-validation">
+                        <div class="review-group">
+                            <span class="rating-label">Rating</span>
+                            <fieldset class="starability-slot">
+                                <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="0" checked aria-label="No rating.">
+                                <% ["Terrible", "Not good", "Average", "Very good", "Amazing"].forEach((word, i) => { %>
+                                    <input type="radio" id="first-rate<%= i + 1 %>" name="review[rating]" value="<%= i + 1 %>">
+                                    <label for="first-rate<%= i + 1 %>" title="<%= word %>"><%= i + 1 %> stars</label>
+                                <% }) %>
+                            </fieldset>
+                        </div>
+                        <div class="review-group">
+                            <label for="comment">Comment</label>
+                            <textarea name="review[comment]" id="comment" class="form-control" placeholder="Share your experience" required></textarea>
+                            <div class="invalid-feedback">Please add a comment for your review</div>
+                        </div>
+                        <button type="submit" class="review-btn">Submit review</button>
+                    </form>
+                </section>
+            <% } %>
+
+            <h2 class="mt-4">Reviews</h2>
+            <% if (!idlist.review.length) { %>
+                <p>No reviews yet.</p>
+            <% } %>
+            <div class="review-list">
+                <% for (let review of idlist.review) { %>
+                    <article class="review">
+                        <h3>@<%= review.author?.username || "deleted user" %></h3>
+                        <p class="starability-result" data-rating="<%= review.rating %>">Rated: <%= review.rating %> stars</p>
+                        <p><%= review.comment %></p>
+                        <% if (currUser && review.author && String(review.author._id) === String(currUser._id)) { %>
+                            <form method="POST" action="/list/<%= idlist._id %>/review/<%= review._id %>?_method=DELETE">
+                                <button type="submit">Delete</button>
+                            </form>
+                        <% } %>
+                    </article>
+                <% } %>
+            </div>
+        </div>
+
+        <aside class="price-card">
+            <div class="price">&#8377;<%= idlist.price?.toLocaleString("en-IN") %></div>
+            <dl>
+                <dt>Location</dt><dd><%= idlist.location %></dd>
+                <dt>Country</dt><dd><%= idlist.country %></dd>
+            </dl>
+            <a href="#where" class="add-btn mt-3">See it on the map</a>
+            <% if (currUser && idlist.owner && String(idlist.owner._id) === String(currUser._id)) { %>
+                <div class="actions">
+                    <a href="/list/<%= idlist._id %>/edit" class="edit-btn">Edit listing</a>
+                    <form method="post" action="/list/<%= idlist._id %>?_method=delete" onsubmit="return confirm('Delete this listing?')">
+                        <button class="delete-btn">Delete listing</button>
+                    </form>
+                </div>
+            <% } %>
+        </aside>
+    </div>
+
+    <section class="map-section" id="where">
+        <h2>Where you’ll be</h2>
+        <div id="map"></div>
+    </section>
+</div>
+
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.36.0/mapbox-gl.js"></script>
+<script>
+    mapboxgl.accessToken = "<%= mapToken %>";
+    const listing = <%- JSON.stringify(idlist).replace(/</g, "\\u003c") %>;
+</script>
+<script src="/js/map.js"></script>

@@ -1,0 +1,67 @@
+<% layout("/layouts/boilerplate") %>
+
+<% if (success && success.length) { %>
+    <div class="alert alert-success"><%= success[0] %></div>
+<% } %>
+
+<% const filters = [
+    ["All", "fa-solid fa-border-all"], ["Trending", "fa-solid fa-fire"],
+    ["Rooms", "fa-solid fa-bed"], ["Iconic Cities", "fa-solid fa-city"],
+    ["Mountains", "fa-solid fa-mountain"], ["Castles", "fa-solid fa-chess-rook"],
+    ["Amazing Pools", "fa-solid fa-person-swimming"], ["Camping", "fa-solid fa-tent"],
+    ["Farms", "fa-solid fa-cow"], ["Arctic", "fa-regular fa-snowflake"]
+]; %>
+
+<header class="hero">
+    <h1>Where will you go next?</h1>
+    <div class="search-pill">
+        <input id="search" type="search" placeholder="Search by place or title" aria-label="Search listings">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    </div>
+</header>
+
+<nav class="home-filters" aria-label="Categories">
+    <% for (const [name, icon] of filters) { %>
+        <a href="<%= name === 'All' ? '/list' : '/list?category=' + encodeURIComponent(name) %>"
+           class="home-filter <%= selectedCategory === name ? 'active' : '' %>">
+            <i class="<%= icon %>"></i>
+            <span><%= name %></span>
+        </a>
+    <% } %>
+</nav>
+
+<div class="listing-grid">
+    <% if (allisting.length === 0) { %>
+        <div class="empty-listings">
+            <i class="fa-solid fa-house-circle-xmark fa-3x"></i>
+            <h4 class="mt-3">No listings found</h4>
+            <p>Try another category.</p>
+            <a href="/list" class="btn btn-dark">View all listings</a>
+        </div>
+    <% } %>
+
+    <% for (let listing of allisting) { %>
+        <a href="/list/<%= listing._id %>" class="listing-link">
+            <div class="listing-photo">
+                <img src="<%= listing.image?.url %>" alt="<%= listing.title %>" loading="lazy">
+            </div>
+            <h5><%= listing.title %></h5>
+            <p><%= listing.location %></p>
+            <p class="listing-price">&#8377;<%= listing.price?.toLocaleString("en-IN") %></p>
+        </a>
+    <% } %>
+</div>
+<p id="no-match" class="empty-listings" hidden>No places match your search. Try another name or city.</p>
+
+<script>
+    document.getElementById("search").addEventListener("input", (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        let shown = 0;
+        document.querySelectorAll(".listing-link").forEach((card) => {
+            const text = card.querySelector("h5").textContent + " " + card.querySelector("p").textContent;
+            card.hidden = !text.toLowerCase().includes(q);
+            if (!card.hidden) shown++;
+        });
+        document.getElementById("no-match").hidden = !q || shown > 0;
+    });
+</script>
