@@ -80,8 +80,8 @@ async function main() {
     await mongoose.connect(dbURL);
 }
 
-app.get("/",(req,res)=>{
-    res.send("welcome to major project");
+app.get("/", (req, res) => {
+    res.redirect("/list");
 });
 
 app.use((req,res,next)=>{
